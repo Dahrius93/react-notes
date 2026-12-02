@@ -23,5 +23,7 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  // Exercise starters are incomplete on purpose (unused imports, TODOs): the editor in the page checks them
+  "exclude": ["src/**/*.starter.tsx"]
 }

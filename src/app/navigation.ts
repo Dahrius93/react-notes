@@ -18,6 +18,71 @@ export type NavGroup = {
  * Adding a page = adding an item here.
  */
 export const navigation: NavGroup[] = [
+  // The two "Da zero" groups: examples import only from react and zod, no helpers of this project
+  {
+    title: 'Da zero: le basi',
+    items: [
+      {
+        path: 'scratch-props',
+        title: 'Componenti e props',
+        summary: 'Props tipizzate, children, figlio → padre, sollevare lo stato. Trappole: stato iniziale da una prop, componenti dentro componenti.',
+        load: () => import('@/features/scratch-props/ScratchPropsPage'),
+      },
+      {
+        path: 'scratch-conditional',
+        title: 'Mostrare e nascondere',
+        summary: '&&, ternario, return null, la trappola dello 0, hidden. Tab, accordion, modale e classi condizionali scritti a mano.',
+        load: () => import('@/features/scratch-conditional/ScratchConditionalPage'),
+      },
+      {
+        path: 'scratch-lists',
+        title: 'Liste e oggetti nello stato',
+        summary: 'map e key, aggiungere/togliere/modificare senza mutare, liste filtrate calcolate, selezione per id, oggetti annidati.',
+        load: () => import('@/features/scratch-lists/ScratchListsPage'),
+      },
+      {
+        path: 'scratch-timers',
+        title: 'Timer e intervalli',
+        summary: 'setTimeout e setInterval con cleanup, il contatore bloccato a 1, useRef per l’id. Cronometro, conto alla rovescia, debounce.',
+        load: () => import('@/features/scratch-timers/ScratchTimersPage'),
+      },
+      {
+        path: 'scratch-browser',
+        title: 'Eventi del browser e localStorage',
+        summary: 'Tastiera, propagazione, addEventListener con cleanup, click fuori, scorciatoie. localStorage con JSON sicuro.',
+        load: () => import('@/features/scratch-browser/ScratchBrowserPage'),
+      },
+    ],
+  },
+  {
+    title: 'Da zero: form e API',
+    items: [
+      {
+        path: 'scratch-form',
+        title: 'Form da zero',
+        summary: 'Input controllati con useState, oppure FormData e Object.fromEntries all’invio. Tipi degli eventi, conversioni, Zod.',
+        load: () => import('@/features/scratch-form/ScratchFormPage'),
+      },
+      {
+        path: 'scratch-fetch',
+        title: 'Fetch da zero',
+        summary: 'fetch scritto per intero: Response, errori HTTP, useEffect e AbortController, query string, POST/PUT/PATCH/DELETE.',
+        load: () => import('@/features/scratch-fetch/ScratchFetchPage'),
+      },
+      {
+        path: 'scratch-types',
+        title: 'Tipizzare le risposte',
+        summary: 'Da any a dati sicuri: annotazioni, type guard, Zod. Liste, null, paginazione, unioni, conversioni DTO → modello.',
+        load: () => import('@/features/scratch-types/ScratchTypesPage'),
+      },
+      {
+        path: 'scratch-recipe',
+        title: 'Ricetta: form → API',
+        summary: 'Un form che fa una POST, passo per passo, con FormData e con useState. Più un form di modifica (GET + PATCH).',
+        load: () => import('@/features/scratch-recipe/ScratchRecipePage'),
+      },
+    ],
+  },
   {
     title: 'Fondamenti',
     items: [
@@ -71,7 +136,7 @@ export const navigation: NavGroup[] = [
       {
         path: 'data-fetching',
         title: 'Data fetching',
-        summary: 'Un hook useFetch scritto a mano, poi TanStack Query: cache, invalidazione, mutation.',
+        summary: 'fetch in useEffect scritto a mano, poi raccolto in useFetch, poi TanStack Query: cache, invalidazione, mutation.',
         load: () => import('@/features/data-fetching/DataFetchingPage'),
       },
       {

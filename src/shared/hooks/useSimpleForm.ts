@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type FocusEvent, type FormEvent } from 'react'
+import { useState, type ChangeEvent, type FocusEvent, type SubmitEvent } from 'react'
 
 type FieldValue = string | boolean
 type FormValues = Record<string, FieldValue>
@@ -73,7 +73,7 @@ export function useSimpleForm<T extends FormValues>({ initialValues, validate, o
     return { name, value, checked: values[name] === value, onChange: handleChange, onBlur: handleBlur }
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     if (isSubmitting) return // no double submit
     setIsSubmitted(true)

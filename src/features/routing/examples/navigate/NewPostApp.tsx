@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 import { createPost } from '@/shared/api/jsonplaceholder/posts'
 import type { Post } from '@/shared/api/jsonplaceholder/types'
@@ -21,7 +21,7 @@ function NewPost() {
   const [title, setTitle] = useState('')
   const [isSaving, setIsSaving] = useState(false)
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     setIsSaving(true)
     const post = await createPost({ userId: 1, title, body: '...' })

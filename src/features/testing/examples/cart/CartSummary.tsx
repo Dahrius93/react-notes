@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import { Button } from '@/shared/ui/Button'
 import { Input } from '@/shared/ui/Input'
 import { calculateTotals, formatEuro, type CartItem } from './cartLogic'
@@ -26,7 +26,7 @@ export function CartSummary() {
     )
   }
 
-  async function applyCoupon(event: FormEvent<HTMLFormElement>) {
+  async function applyCoupon(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     setIsChecking(true)
     setError(null)

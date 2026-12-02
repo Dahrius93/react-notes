@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "id": 4,
+      "name": "Cuffie con microfono",
+      "price": 59,
+      "discount": null,
+      "tags": ["audio"],
+      "seller": { "id": 3, "name": "SoundLab", "rating": 4.1 }
+    },
+    {
+      "id": 5,
+      "name": "Webcam HD",
+      "price": 39.99,
+      "discount": 0.05,
+      "seller": { "id": 12, "name": "Pixel Store", "rating": null }
+    }
+  ],
+  "page": 2,
+  "total_pages": 2,
+  "total_items": 5
+}

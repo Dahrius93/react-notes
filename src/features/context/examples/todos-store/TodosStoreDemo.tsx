@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import { RenderTracker } from '@/docs/RenderTracker'
 import { selectStats, selectVisibleTodos, type Filter } from '@/features/reducer/examples/todos/todosReducer'
 import { cn } from '@/shared/lib/cn'
@@ -11,7 +11,7 @@ function AddTodo() {
   const dispatch = useTodosDispatch()
   const [text, setText] = useState('')
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!text.trim()) return
     dispatch({ type: 'added', id: crypto.randomUUID(), text: text.trim() })

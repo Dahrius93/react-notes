@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState, type FormEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import { todoQueries } from '@/shared/api/jsonplaceholder/queries'
 import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/Button'
@@ -21,7 +21,7 @@ export function TodoManager() {
   const addTodo = useAddTodo(USER_ID)
   const toggleTodo = useToggleTodo(USER_ID, { simulateError })
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!title.trim()) return
     // mutate(variables, callbacks): the callbacks here run only for this call

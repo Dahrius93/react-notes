@@ -31,7 +31,7 @@ export default function DataFetchingPage() {
   return (
     <Page
       title="Data fetching"
-      lead="Caricare dati da un'API: prima con un hook useFetch scritto a mano, per capire il problema, poi con TanStack Query, che risolve anche cache, aggiornamenti e mutation."
+      lead="Caricare dati da un'API: prima con fetch e useEffect scritti a mano, poi raccolti in un custom hook, infine con TanStack Query, che risolve anche cache, aggiornamenti e mutation."
     >
       {/* ------------------------------------------------------------------ */}
       <Section id="problema" title="Cosa serve per caricare dati">
@@ -66,63 +66,110 @@ export default function DataFetchingPage() {
             </li>
           </ul>
           <p>
-            I primi tre punti si risolvono con un custom hook. Per gli altri serve una libreria: TanStack Query.
+            I primi tre punti si risolvono a mano, con <code>useEffect</code> e <code>AbortController</code>, e il codice
+            si può raccogliere in un custom hook. Per gli altri serve una libreria: TanStack Query.
           </p>
         </Prose>
       </Section>
 
       {/* ------------------------------------------------------------------ */}
-      <Section id="primo-esempio" title="Primo esempio: useFetch passo per passo">
-        <CodeBlock
-          language="bash"
-          filename="struttura"
-          code={`src/shared/
-  api/http.ts         # 1. request(): fetch + JSON + errors (already used in the previous pages)
-  hooks/useAsync.ts   #    state machine of a promise (useReducer page)
-  hooks/useFetch.ts   # 2. the hook: loads a URL in an effect, aborts the old request
-features/.../UserCard.tsx  # 3. a component that uses it`}
-        />
+      <Section id="primo-esempio" title="Primo esempio: fetch in un effetto, scritto a mano">
+        <Prose>
+          <p>
+            Tutto in un componente, senza helper: è il punto di partenza per capire cosa fanno, al posto tuo, un custom
+            hook e poi TanStack Query. La spiegazione completa di <code>fetch</code>, degli errori HTTP e
+            dell'annullamento è in <Link to="/scratch-fetch">Fetch da zero</Link>; quella dei tipi della risposta in{' '}
+            <Link to="/scratch-types">Tipizzare le risposte</Link>.
+          </p>
+        </Prose>
 
-        <Step n={1} title="Una funzione per le richieste">
-          <Prose>
-            <p>
-              <code>request&lt;T&gt;(url, options)</code> di <code>src/shared/api/http.ts</code> chiama{' '}
-              <code>fetch</code>, lancia un <code>HttpError</code> se lo status non è 2xx (<code>fetch</code> da solo{' '}
-              <strong>non</strong> lo fa) e restituisce il JSON tipizzato. Accetta un <code>signal</code> per annullare
-              la richiesta.
-            </p>
-          </Prose>
+        <Step n={1} title="Tre stati: dati, caricamento, errore">
           <CodeBlock
-            language="ts"
-            code={`const user = await request<User>('https://jsonplaceholder.typicode.com/users/1', { signal })`}
+            code={`const [user, setUser] = useState<User | null>(null)
+const [isLoading, setIsLoading] = useState(true)
+const [error, setError] = useState<string | null>(null)`}
           />
         </Step>
 
-        <Step n={2} title="L'hook useFetch">
+        <Step n={2} title="La richiesta in un effetto, con AbortController">
           <Prose>
             <p>
-              Carica l'URL in un effetto e usa <code>useAsync</code> della pagina{' '}
-              <Link to="/reducer#macchina-a-stati">useReducer</Link> per gli stati. Quando l'URL cambia o il componente
-              sparisce, il cleanup annulla la richiesta precedente con <code>AbortController</code>. Con{' '}
-              <code>null</code> non carica nulla, e <code>refetch()</code> ricarica.
+              L'effetto dipende da <code>userId</code>: cambiando l'id riparte da solo. Il cleanup annulla la richiesta
+              precedente, così una risposta lenta e vecchia non può sovrascrivere quella nuova. <code>fetch</code> non
+              lancia errori sui 404, quindi <code>response.ok</code> si controlla a mano.
             </p>
           </Prose>
-          <CodeBlock code={useFetchSrc} language="ts" filename="src/shared/hooks/useFetch.ts" />
+          <CodeBlock
+            code={`useEffect(() => {
+  const controller = new AbortController()
+  async function load() {
+    try {
+      const response = await fetch(\`\${API}/users/\${userId}\`, { signal: controller.signal })
+      if (!response.ok) throw new Error(\`Errore HTTP \${response.status}\`)
+      setUser(await response.json())
+      setIsLoading(false)
+    } catch (err) {
+      if (controller.signal.aborted) return
+      setError(err instanceof Error ? err.message : 'Errore sconosciuto')
+      setIsLoading(false)
+    }
+  }
+  load()
+  return () => controller.abort()
+}, [userId, reloadCount])`}
+          />
         </Step>
 
-        <Step n={3} title="Usalo in un componente">
+        <Step n={3} title="Ricaricare: un contatore tra le dipendenze">
           <Prose>
             <p>
-              Una riga per avere dati, errore e stato di caricamento. L'id fa parte dell'URL: cambiandolo, l'hook carica
-              il nuovo utente da solo. #999 mostra un errore 404.
+              Per rifare la stessa richiesta basta cambiare una dipendenza dell'effetto: un contatore{' '}
+              <code>reloadCount</code> che il pulsante &quot;Ricarica&quot; incrementa.
             </p>
           </Prose>
-          <CodeBlock code={userCardSrc} filename={`${DIR}/basic-fetch/UserCard.tsx`} />
         </Step>
 
-        <Example title="useFetch con JSONPlaceholder" code={userCardSrc} file={`${DIR}/basic-fetch/UserCard.tsx`}>
+        <Example title="fetch + useEffect + AbortController" code={userCardSrc} file={`${DIR}/basic-fetch/UserCard.tsx`} plain>
           <UserCard />
         </Example>
+      </Section>
+
+      {/* ------------------------------------------------------------------ */}
+      <Section id="use-fetch" title="Come accorciare: un custom hook useFetch">
+        <Prose>
+          <p>
+            Il componente qui sopra è lungo e quasi tutto ripetibile: tre stati, l'effetto, l'annullamento, il
+            contatore. Se lo stesso schema serve in tanti componenti, lo si sposta in un <strong>custom hook</strong>.
+            Quello di queste note è in <code>src/shared/hooks/useFetch.ts</code>. Fa le stesse cose, con due aggiunte:
+          </p>
+          <ul>
+            <li>
+              al posto di <code>fetch</code> chiama <code>request&lt;T&gt;()</code> di{' '}
+              <code>src/shared/api/http.ts</code>, che raccoglie il controllo di <code>response.ok</code> e{' '}
+              <code>json()</code>, come <code>getJson</code> in{' '}
+              <Link to="/scratch-fetch#accorciare">Fetch da zero</Link>;
+            </li>
+            <li>
+              al posto dei tre <code>useState</code> usa <code>useAsync</code>, la macchina a stati della pagina{' '}
+              <Link to="/reducer#macchina-a-stati">useReducer</Link>.
+            </li>
+          </ul>
+        </Prose>
+        <CodeBlock code={useFetchSrc} language="ts" filename="src/shared/hooks/useFetch.ts" />
+        <Prose>
+          <p>Il componente si riduce a una riga:</p>
+        </Prose>
+        <CodeBlock
+          code={`const { data: user, error, isPending, refetch } = useFetch<User>(\`\${API}/users/\${userId}\`)`}
+        />
+        <Callout variant="warning" title="useFetch<User> è un cast">
+          <p>
+            Il <code>&lt;User&gt;</code> dice a TypeScript il tipo dei dati, ma nessuno li controlla: è la stessa cosa di{' '}
+            <code>const user: User = await response.json()</code>. Per controllarli davvero, il hook dovrebbe ricevere
+            uno schema Zod invece di un tipo, come <code>fetchJson(url, schema)</code> in{' '}
+            <Link to="/scratch-types#tutto-insieme">Tipizzare le risposte</Link>.
+          </p>
+        </Callout>
       </Section>
 
       {/* ------------------------------------------------------------------ */}
@@ -518,7 +565,8 @@ function UserPage() {
         <Table
           head={['API', 'A cosa serve']}
           rows={[
-            ['`useFetch(url)`', 'Hook fatto a mano: stati, annullamento, nessuna cache'],
+            ['`fetch` + `useEffect` + `AbortController`', 'Caricare dati a mano: stati, annullamento, nessuna cache'],
+            ['`useFetch(url)`', 'Lo stesso codice raccolto in un custom hook'],
             ['`QueryClient` + `QueryClientProvider`', 'Cache condivisa da tutta l’app'],
             ['`useQuery({ queryKey, queryFn })`', 'Leggere dati con cache, deduplicazione e refetch'],
             ['`queryOptions()`', 'Key + funzione + tipi in un posto solo'],

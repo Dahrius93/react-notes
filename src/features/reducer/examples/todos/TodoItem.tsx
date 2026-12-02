@@ -1,4 +1,4 @@
-import { useState, type Dispatch, type FormEvent } from 'react'
+import { useState, type Dispatch, type SubmitEvent } from 'react'
 import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/Button'
 import type { Todo, TodosAction } from './todosReducer'
@@ -14,7 +14,7 @@ export function TodoItem({ todo, dispatch }: TodoItemProps) {
   const [draft, setDraft] = useState<string | null>(null)
   const isEditing = draft !== null
 
-  function save(event: FormEvent<HTMLFormElement>) {
+  function save(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     const text = draft?.trim()
     if (text) dispatch({ type: 'edited', id: todo.id, text })

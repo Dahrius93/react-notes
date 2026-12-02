@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useToggle } from '@/shared/hooks/useToggle'
+import { cn } from '@/shared/lib/cn'
 import { CodeBlock } from './CodeBlock'
 
 type ExampleProps = {
@@ -8,6 +9,8 @@ type ExampleProps = {
   code: string
   /** Path of the file inside the project, shown as caption */
   file: string
+  /** The demo uses plain HTML elements without classes: style them with the `.plain-html` rules of index.css */
+  plain?: boolean
   children: ReactNode
 }
 
@@ -15,7 +18,7 @@ type ExampleProps = {
  * A live demo followed by the source code that renders it.
  * "Reset" remounts the demo (new `key`), so state and effects start over.
  */
-export function Example({ title, code, file, children }: ExampleProps) {
+export function Example({ title, code, file, plain = false, children }: ExampleProps) {
   const [demoKey, setDemoKey] = useState(0)
   const [showCode, { toggle }] = useToggle(true)
 
@@ -42,7 +45,7 @@ export function Example({ title, code, file, children }: ExampleProps) {
         </span>
       </figcaption>
 
-      <div key={demoKey} className="bg-white p-6 dark:bg-zinc-950">
+      <div key={demoKey} className={cn('bg-white p-6 dark:bg-zinc-950', plain && 'plain-html')}>
         {children}
       </div>
 

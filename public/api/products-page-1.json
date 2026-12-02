@@ -1,0 +1,30 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "name": "Tastiera meccanica",
+      "price": 89.9,
+      "discount": 0.1,
+      "tags": ["hardware", "ufficio"],
+      "seller": { "id": 7, "name": "TechShop", "rating": 4.6 }
+    },
+    {
+      "id": 2,
+      "name": "Mouse wireless",
+      "price": 24.5,
+      "discount": null,
+      "seller": { "id": 7, "name": "TechShop", "rating": 4.6 }
+    },
+    {
+      "id": 3,
+      "name": "Monitor 27\"",
+      "price": 279,
+      "discount": 0.15,
+      "tags": [],
+      "seller": { "id": 12, "name": "Pixel Store", "rating": null }
+    }
+  ],
+  "page": 1,
+  "total_pages": 2,
+  "total_items": 5
+}

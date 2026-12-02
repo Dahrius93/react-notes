@@ -1,7 +1,4 @@
-import { useState, type FormEvent } from 'react'
-import { Button } from '@/shared/ui/Button'
-import { Input } from '@/shared/ui/Input'
-import { Textarea } from '@/shared/ui/Textarea'
+import { useState, type SubmitEvent } from 'react'
 
 export function ContactForm() {
   // 1. One state per field
@@ -14,7 +11,7 @@ export function ContactForm() {
   const canSubmit = name.trim() !== '' && email.trim() !== ''
 
   // 3. Handle the submit
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault() // otherwise the browser reloads the page
     if (!canSubmit) return
     setSentBy(name)
@@ -25,26 +22,35 @@ export function ContactForm() {
 
   if (sentBy) {
     return (
-      <div className="space-y-3">
+      <div>
         <p>
           Grazie <strong>{sentBy}</strong>, messaggio inviato!
         </p>
-        <Button variant="secondary" onClick={() => setSentBy(null)}>
+        <button type="button" onClick={() => setSentBy(null)}>
           Scrivi un altro messaggio
-        </Button>
+        </button>
       </div>
     )
   }
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-md space-y-4">
+    <form onSubmit={handleSubmit}>
       {/* 2. value + onChange: the input always shows the state, every keystroke updates it */}
-      <Input label="Nome *" value={name} onChange={(e) => setName(e.target.value)} />
-      <Input label="Email *" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-      <Textarea label="Messaggio" rows={3} value={message} onChange={(e) => setMessage(e.target.value)} />
-      <Button type="submit" disabled={!canSubmit}>
+      <label>
+        Nome *
+        <input value={name} onChange={(e) => setName(e.target.value)} />
+      </label>
+      <label>
+        Email *
+        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+      </label>
+      <label>
+        Messaggio
+        <textarea rows={3} value={message} onChange={(e) => setMessage(e.target.value)} />
+      </label>
+      <button type="submit" disabled={!canSubmit}>
         Invia
-      </Button>
+      </button>
     </form>
   )
 }

@@ -64,4 +64,19 @@ describe('architecture', () => {
     })
     expect(unexpected.map(({ file, target }) => `${file} → ${target}`)).toEqual([])
   })
+
+  it('"Da zero" examples import only react, zod and files next to them (no project shortcuts)', () => {
+    // Every import specifier, not only '@/...': a 'react-router' or '@/shared/...' import is a violation too
+    const ANY_IMPORT = /^\s*import\s[^'"]*?from '([^']+)'/gm
+    const allowed = /^(react|zod)$|^\.\.?\//
+    const examples = Object.entries(sources).filter(
+      ([file]) => /^\/src\/features\/scratch-[^/]+\/examples\//.test(file) && !file.includes('/__tests__/'),
+    )
+
+    expect(examples.length).toBeGreaterThan(20) // sanity check: the rule really looks at the examples
+    const violations = examples.flatMap(([file, code]) =>
+      [...code.matchAll(ANY_IMPORT)].map((match) => match[1]).filter((target) => !allowed.test(target)).map((target) => `${file} → ${target}`),
+    )
+    expect(violations).toEqual([])
+  })
 })

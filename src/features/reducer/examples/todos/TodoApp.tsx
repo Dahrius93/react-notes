@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useState, type FormEvent } from 'react'
+import { useEffect, useReducer, useState, type SubmitEvent } from 'react'
 import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/Button'
 import { Input } from '@/shared/ui/Input'
@@ -42,7 +42,7 @@ export function TodoApp() {
   const visibleTodos = selectVisibleTodos(state)
   const stats = selectStats(state)
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     const trimmed = text.trim()
     if (!trimmed) return

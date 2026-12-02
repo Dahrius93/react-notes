@@ -6,7 +6,7 @@ import {
   useState,
   useSyncExternalStore,
   type ComponentType,
-  type FormEvent,
+  type SubmitEvent,
   type ReactNode,
 } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -79,7 +79,7 @@ function AddressBar({ router }: { router: MemoryRouter }) {
   const url = `${pathname}${search}${hash}`
   const [draft, setDraft] = useState<string | null>(null)
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     if (draft !== null) void router.navigate(draft.startsWith('/') ? draft : `/${draft}`)
     setDraft(null)

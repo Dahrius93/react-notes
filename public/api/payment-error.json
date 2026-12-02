@@ -1,0 +1,5 @@
+{
+  "status": "error",
+  "code": "CARD_DECLINED",
+  "message": "La carta è stata rifiutata"
+}

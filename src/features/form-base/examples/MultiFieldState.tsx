@@ -1,8 +1,4 @@
 import { useState, type ChangeEvent } from 'react'
-import { Checkbox } from '@/shared/ui/Checkbox'
-import { Input } from '@/shared/ui/Input'
-import { Select } from '@/shared/ui/Select'
-import { Textarea } from '@/shared/ui/Textarea'
 
 type Values = {
   name: string
@@ -29,55 +25,51 @@ export function MultiFieldState() {
 
   // One handler for every field: the input's `name` says which key to update
   function handleChange(event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
-    const { name, value } = event.target
-    const isCheckbox = event.target instanceof HTMLInputElement && event.target.type === 'checkbox'
-    setValues((prev) => ({
-      ...prev,
-      [name]: isCheckbox ? (event.target as HTMLInputElement).checked : value,
-    }))
+    const field = event.target
+    // Checkboxes have `checked`, not `value`. instanceof narrows the type: no cast needed
+    const newValue = field instanceof HTMLInputElement && field.type === 'checkbox' ? field.checked : field.value
+    setValues((prev) => ({ ...prev, [field.name]: newValue }))
   }
 
   return (
-    <div className="grid gap-6 md:grid-cols-2">
-      <div className="space-y-4">
-        <Input name="name" label="Nome" value={values.name} onChange={handleChange} />
-        <Input name="age" label="Età" type="number" min={0} value={values.age} onChange={handleChange} />
-        <Select
-          name="country"
-          label="Paese"
-          value={values.country}
-          onChange={handleChange}
-          options={[
-            { value: 'it', label: 'Italia' },
-            { value: 'ch', label: 'Svizzera' },
-            { value: 'fr', label: 'Francia' },
-          ]}
-        />
+    <div>
+      <form>
+        <label>
+          Nome
+          <input name="name" value={values.name} onChange={handleChange} />
+        </label>
+        <label>
+          Età
+          <input name="age" type="number" min={0} value={values.age} onChange={handleChange} />
+        </label>
+        <label>
+          Paese
+          <select name="country" value={values.country} onChange={handleChange}>
+            <option value="it">Italia</option>
+            <option value="ch">Svizzera</option>
+            <option value="fr">Francia</option>
+          </select>
+        </label>
         <fieldset>
-          <legend className="mb-1.5 text-sm font-medium">Piano</legend>
-          <div className="flex gap-4">
-            {plans.map((plan) => (
-              <label key={plan} className="flex items-center gap-2 text-sm">
-                <input
-                  type="radio"
-                  name="plan"
-                  value={plan}
-                  checked={values.plan === plan}
-                  onChange={handleChange}
-                  className="accent-sky-600"
-                />
-                {plan}
-              </label>
-            ))}
-          </div>
+          <legend>Piano</legend>
+          {plans.map((plan) => (
+            <label key={plan}>
+              <input type="radio" name="plan" value={plan} checked={values.plan === plan} onChange={handleChange} />
+              {plan}
+            </label>
+          ))}
         </fieldset>
-        <Checkbox name="newsletter" label="Iscrivimi alla newsletter" checked={values.newsletter} onChange={handleChange} />
-        <Textarea name="notes" label="Note" rows={2} value={values.notes} onChange={handleChange} />
-      </div>
+        <label>
+          <input name="newsletter" type="checkbox" checked={values.newsletter} onChange={handleChange} />
+          Iscrivimi alla newsletter
+        </label>
+        <label>
+          Note
+          <textarea name="notes" rows={2} value={values.notes} onChange={handleChange} />
+        </label>
+      </form>
 
-      <pre className="self-start rounded-lg bg-zinc-100 p-3 font-mono text-xs dark:bg-zinc-900">
-        {JSON.stringify(values, null, 2)}
-      </pre>
+      <pre>{JSON.stringify(values, null, 2)}</pre>
     </div>
   )
 }

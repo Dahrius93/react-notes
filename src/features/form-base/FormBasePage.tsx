@@ -32,6 +32,15 @@ export default function FormBasePage() {
       title="Form con gli hook base"
       lead="Un form completo con useState: input controllati, un solo stato per tutti i campi, validazione derivata, invio asincrono e accessibilità. Poi tutto racchiuso in un hook riutilizzabile."
     >
+      <Callout variant="tip" title="Prima le basi">
+        <p>
+          Se è la prima volta, parti da <Link to="/scratch-form">Form da zero</Link> (useState, FormData,{' '}
+          <code>Object.fromEntries</code>, i tipi degli eventi, la conversione dei valori) e dalla{' '}
+          <Link to="/scratch-recipe">Ricetta: form → API</Link>. Questa pagina ci costruisce sopra: validazione, invio
+          asincrono, accessibilità e un custom hook che raccoglie il codice ripetuto.
+        </p>
+      </Callout>
+
       {/* ------------------------------------------------------------------ */}
       <Section id="primo-esempio" title="Primo esempio, passo per passo">
         <Prose>
@@ -59,7 +68,12 @@ const [message, setMessage] = useState('')`}
               ogni tasto. È un <strong>input controllato</strong>: React è l'unica fonte di verità.
             </p>
           </Prose>
-          <CodeBlock code={`<Input label="Nome" value={name} onChange={(e) => setName(e.target.value)} />`} />
+          <CodeBlock
+            code={`<label>
+  Nome
+  <input value={name} onChange={(e) => setName(e.target.value)} />
+</label>`}
+          />
         </Step>
 
         <Step n={3} title="Gestisci l'invio">
@@ -71,7 +85,7 @@ const [message, setMessage] = useState('')`}
             </p>
           </Prose>
           <CodeBlock
-            code={`function handleSubmit(event: FormEvent<HTMLFormElement>) {
+            code={`function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
   event.preventDefault()
   sendMessage({ name, email, message })
 }
@@ -86,7 +100,7 @@ const [message, setMessage] = useState('')`}
             <strong>derivato</strong> (<code>canSubmit</code>), calcolato dallo stato e non salvato a parte.
           </p>
         </Prose>
-        <Example title="Form di contatto" code={contactFormSrc} file={`${DIR}/basic/ContactForm.tsx`}>
+        <Example title="Form di contatto" code={contactFormSrc} file={`${DIR}/basic/ContactForm.tsx`} plain>
           <ContactForm />
         </Example>
         <Prose>
@@ -106,7 +120,7 @@ const [message, setMessage] = useState('')`}
             validare il valore mentre l'utente scrive.
           </p>
         </Prose>
-        <Example title="Input controllato con trasformazione" code={controlledInputSrc} file={`${DIR}/ControlledInput.tsx`}>
+        <Example title="Input controllato con trasformazione" code={controlledInputSrc} file={`${DIR}/ControlledInput.tsx`} plain>
           <ControlledInput />
         </Example>
         <Prose>
@@ -116,9 +130,16 @@ const [message, setMessage] = useState('')`}
             nessun re-render a ogni tasto, ma non puoi reagire al valore mentre cambia.
           </p>
         </Prose>
-        <Example title="Form non controllato con FormData" code={uncontrolledFormSrc} file={`${DIR}/UncontrolledForm.tsx`}>
+        <Example title="Form non controllato con FormData" code={uncontrolledFormSrc} file={`${DIR}/UncontrolledForm.tsx`} plain>
           <UncontrolledForm />
         </Example>
+        <Prose>
+          <p>
+            Cosa restituiscono <code>get</code>, <code>getAll</code> e <code>has</code>, cosa perde{' '}
+            <code>Object.fromEntries</code> (checkbox non spuntate, valori multipli, numeri come stringhe) e come
+            convertire tutto in dati tipizzati: <Link to="/scratch-form#formdata">Form da zero</Link>.
+          </p>
+        </Prose>
         <Table
           head={['', 'Controllato', 'Non controllato']}
           rows={[
@@ -156,12 +177,12 @@ const [message, setMessage] = useState('')`}
         </Prose>
         <CodeBlock
           code={`function handleChange(event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
-  const { name, value } = event.target
-  const isCheckbox = event.target instanceof HTMLInputElement && event.target.type === 'checkbox'
-  setValues((prev) => ({ ...prev, [name]: isCheckbox ? (event.target as HTMLInputElement).checked : value }))
+  const field = event.target
+  const newValue = field instanceof HTMLInputElement && field.type === 'checkbox' ? field.checked : field.value
+  setValues((prev) => ({ ...prev, [field.name]: newValue }))
 }`}
         />
-        <Example title="Tutti i tipi di campo con un solo handler" code={multiFieldStateSrc} file={`${DIR}/MultiFieldState.tsx`}>
+        <Example title="Tutti i tipi di campo con un solo handler" code={multiFieldStateSrc} file={`${DIR}/MultiFieldState.tsx`} plain>
           <MultiFieldState />
         </Example>
         <Callout variant="tip" title="Numeri come stringhe">
@@ -244,7 +265,7 @@ const error = isEmail(email) ? undefined : 'Email non valida'`}
           </ol>
         </Prose>
         <CodeBlock
-          code={`async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+          code={`async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
   event.preventDefault()
   if (isSubmitting) return
   setIsSubmitted(true)

@@ -16,8 +16,13 @@ export function HomePage() {
           demo che vedi è renderizzata dallo stesso file di cui leggi il codice.
         </p>
         <p>
-          Il codice è pensato anche per essere <strong>riutilizzato</strong>: hook, componenti UI e client HTTP stanno in{' '}
-          <code>src/shared/</code> e si possono copiare in altri progetti così come sono.
+          Se cerchi <strong>come funzionano le cose alla base</strong>, parti dalle sezioni <em>Da zero</em>: componenti,
+          liste, timer, eventi, poi form e chiamate alle API. Lì gli esempi importano solo da <code>react</code> (e{' '}
+          <code>zod</code>), senza hook o componenti del progetto, e si possono copiare in un progetto vuoto.
+        </p>
+        <p>
+          Le altre pagine usano anche il codice riutilizzabile di <code>src/shared/</code> (hook, componenti UI, client
+          HTTP), che si può copiare in altri progetti così com'è.
         </p>
       </div>
 

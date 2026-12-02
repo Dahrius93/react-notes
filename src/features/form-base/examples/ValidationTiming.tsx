@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import { isBlank, isEmail } from '@/shared/lib/validators'
 import { Button } from '@/shared/ui/Button'
 import { Input } from '@/shared/ui/Input'
@@ -36,7 +36,7 @@ export function ValidationTiming() {
     setIsSubmitted(false)
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     setIsSubmitted(true)
     if (!error) alert(`Inviato: ${email}`)

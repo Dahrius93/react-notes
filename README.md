@@ -26,8 +26,13 @@ src/
   docs/                # componenti per scrivere le note: Page, Section, Step, Example, CodeBlock, Callout, Table,
                        # RenderTracker (render visibili), RouterSandbox (demo di routing isolate),
                        # blockFor (simula componenti lenti nelle demo)
+    exercise/          # esercizi nelle pagine: <Exercise>, editor Monaco, compilazione nel browser (sucrase),
+                       # test eseguiti nella pagina (Testing Library + user-event, senza Vitest)
   features/auth/       # autenticazione finta su JSONPlaceholder: AuthProvider, useAuth, LoginForm, UserMenu,
                        # RequireAuth (route protette), LoginPage (/login), AccountPage (/account)
+  features/scratch-*/  # sezioni "Da zero" (props, rendering condizionale, liste, timer, eventi e localStorage,
+                       # form, fetch, tipi delle risposte, ricetta form → API):
+                       # gli esempi importano SOLO da react, zod e file accanto (regola in architecture.test.ts)
   features/<sezione>/  # una cartella per pagina
     <Nome>Page.tsx     # la pagina (export default, caricata in lazy)
     examples/          # un componente per esempio, mostrato come demo e come codice
@@ -41,6 +46,27 @@ src/
   test/                # setup.ts (Vitest + Testing Library), renderWithProviders, mockFetch,
                        # architecture.test.ts (regole sulle dipendenze tra cartelle)
 ```
+
+`public/api/*.json` è una finta API statica per le pagine "Da zero" (`fetch('/api/orders.json')`): ha le forme che
+JSONPlaceholder non ha, come snake_case, date ISO, numeri come stringhe, campi `null`, paginazione e unioni.
+
+Gli esempi che usano HTML puro si mostrano con `<Example plain>`: lo stile arriva dalle regole `.plain-html` di
+`src/index.css`, così il codice mostrato resta copiabile. Gli elementi sono stilizzati per tag e attributi ARIA
+(`role="tab"`, `aria-pressed`...); le poche classi usate negli esempi sono `display`, `columns`, `card`, `secondary`,
+`done`, `highlight`, `selected`, `overlay`, `error`, `success`.
+
+## Esercizi
+
+Una pagina può finire con un `<Exercise>`: consegna, soluzione da provare, poi un editor (Monaco, con TypeScript e i
+tipi di React) con l'anteprima del proprio componente e dei test da far passare. Il codice scritto resta in
+localStorage. Ogni esercizio sta in `features/<sezione>/exercise/`:
+
+- `<Nome>.starter.tsx`: il codice di partenza con i `TODO` (escluso da `tsc` e oxlint: è incompleto apposta)
+- `<Nome>.tsx`: la soluzione
+- `<nome>Tests.ts`: i test, `ExerciseTest[]` con `check(condizione, 'messaggio in italiano')`
+- `__tests__/`: un test Vitest che verifica che la soluzione passi tutti i test e il codice di partenza no
+
+Editor, compilatore e test si caricano solo quando si preme "Inizia l'esercizio".
 
 ## Aggiungere una sezione
 
